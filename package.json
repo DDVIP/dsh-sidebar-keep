@@ -1,6 +1,6 @@
 {
   "name": "dsh-sidebar-keep",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Pins chosen sidebar panels and moves the rest into More on every page load, configured in Settings.",
   "exports": {
