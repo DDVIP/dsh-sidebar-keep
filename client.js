@@ -114,6 +114,7 @@ window.__ModuleLoader__.load({
       const [panels, setPanels] = useState(() => loadPanels(slots));
       const [unpin, setUnpin] = useState(() => migrateUnpin(readState().unpin, loadPanels(slots)));
       const [saved, setSaved] = useState('');
+      const [showAll, setShowAll] = useState(false);
 
       useEffect(() => {
         const refresh = () => {
@@ -152,12 +153,33 @@ window.__ModuleLoader__.load({
         setSaved(text('已保存，立即生效', 'Saved'));
       }, [unpin, slots]);
 
+      const kept = panels.filter((panel) => !unpin.has(panel.id));
+      const hidden = panels.filter((panel) => unpin.has(panel.id));
+      const HIDDEN_LIMIT = 8;
+      const shownHidden = showAll || hidden.length <= HIDDEN_LIMIT ? hidden : hidden.slice(0, HIDDEN_LIMIT);
+
       const rowStyle = {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '10px 12px', border: '1px solid rgba(127,127,127,.25)', borderRadius: 8,
         marginBottom: 8
       };
       const checkboxStyle = { width: 16, height: 16, accentColor: 'var(--dsh-accent, #5b9cf5)' };
+      const row = (panel) => h('label', { key: panel.id, style: rowStyle },
+        h('span', { style: { fontSize: 13 } }, panel.label),
+        h('span', { style: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 } },
+          h('span', { style: { opacity: 0.7 } }, text('留在侧边栏', 'Keep in sidebar')),
+          h('input', {
+            type: 'checkbox',
+            style: checkboxStyle,
+            checked: !unpin.has(panel.id),
+            onChange: (event) => toggle(panel.id, event.target.checked)
+          })
+        )
+      );
+      const linkButtonStyle = {
+        padding: '6px 12px', borderRadius: 6, border: '1px solid rgba(127,127,127,.35)',
+        background: 'transparent', color: 'inherit', fontSize: 13, cursor: 'pointer'
+      };
 
       return h('div', { style: { padding: '4px 2px', maxWidth: 640 } },
         h('h2', { style: { margin: '0 0 6px', fontSize: 18, fontWeight: 600 } },
@@ -171,27 +193,27 @@ window.__ModuleLoader__.load({
           ? h('p', { style: { opacity: 0.7, fontSize: 13 } },
               text('还没发现侧边栏面板。', 'No sidebar panels found.'))
           : h('div', null,
-              panels.map((panel) => h('label', { key: panel.id, style: rowStyle },
-                h('span', { style: { fontSize: 13 } }, panel.label),
-                h('span', { style: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 } },
-                  h('span', { style: { opacity: 0.7 } }, text('留在侧边栏', 'Keep in sidebar')),
-                  h('input', {
-                    type: 'checkbox',
-                    style: checkboxStyle,
-                    checked: !unpin.has(panel.id),
-                    onChange: (event) => toggle(panel.id, event.target.checked)
-                  })
-                )
-              ))
+              kept.map(row),
+              hidden.length
+                ? h('div', { style: { marginTop: 14, marginBottom: 8, fontSize: 12, opacity: 0.6 } },
+                    text('已收进「更多」（' + hidden.length + '）', 'In More (' + hidden.length + ')'))
+                : null,
+              shownHidden.map(row),
+              hidden.length > HIDDEN_LIMIT
+                ? h('button', {
+                    type: 'button',
+                    onClick: () => setShowAll((value) => !value),
+                    style: { ...linkButtonStyle, marginBottom: 8 }
+                  }, showAll
+                    ? text('收起', 'Collapse')
+                    : text('显示全部（' + hidden.length + ' 个）', 'Show all (' + hidden.length + ')'))
+                : null
             ),
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 12 } },
           h('button', {
             type: 'button',
             onClick: save,
-            style: {
-              padding: '6px 14px', borderRadius: 6, border: '1px solid rgba(127,127,127,.35)',
-              background: 'transparent', color: 'inherit', fontSize: 13, cursor: 'pointer'
-            }
+            style: linkButtonStyle
           }, text('保存', 'Save')),
           saved ? h('span', { style: { fontSize: 12, opacity: 0.7 } }, saved) : null
         )
