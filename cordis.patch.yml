@@ -1,0 +1,4 @@
+# dsh-sidebar-keep：把自己挂成一个客户端插件（每次页面加载自动跑）。
+- insert:
+    - id: sidebar-keep
+      name: dsh-sidebar-keep

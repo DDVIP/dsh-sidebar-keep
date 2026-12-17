@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sidebar keep",
+    "description": "Unpins sidebar panels that are not in your keep list on every page load, so they move into More instead of cluttering the sidebar."
+  }
+}
