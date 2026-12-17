@@ -1,8 +1,8 @@
 {
   "name": "dsh-sidebar-keep",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Unpins sidebar panels that are not in a keep list on every page load, so they move into More instead of cluttering the sidebar.",
+  "description": "Pins chosen sidebar panels and moves the rest into More on every page load, configured in Settings.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -20,10 +20,21 @@
     "LICENSE"
   ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
-    "client": { "platform": "web", "immediately": true }
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
   },
-  "keywords": ["dsh", "deepseek-harness", "cordis", "sidebar", "ui"],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "cordis",
+    "sidebar",
+    "ui"
+  ],
   "author": "DDVIP",
   "license": "MIT"
 }
